@@ -53,6 +53,7 @@ function need($role)
 {
   $u = user();
   if (!$u || $u['role'] !== $role) {
+    $_SESSION['back'] = basename($_SERVER['REQUEST_URI']); // come back here after login
     header('Location: auth.php');
     exit;
   }
@@ -80,10 +81,10 @@ function badge($s)
   [$c, $t] = $s <= 0 ? ['secondary', 'Out of stock'] : ($s < LOW ? ['warning text-dark', 'Low stock'] : ['success', 'In stock']);
   return "<span class='badge bg-$c'>$t</span>";
 }
-// Product image tag; hides itself if the file is missing.
+// Product image tag; shows a grey box if the file is missing.
 function img($p, $cls)
 {
-  return '<img src="' . e($p['image_path']) . '" alt="" class="' . $cls . '" onerror="this.style.display=\'none\'">';
+  return '<img src="' . e(ltrim($p['image_path'], '/')) . '" alt="" class="' . $cls . '" onerror="this.removeAttribute(\'src\')">';
 }
 // One product card for the catalog grids.
 function card($p)
@@ -101,7 +102,8 @@ function card($p)
 function head($t)
 {
   $u = user();
-  $n = array_sum($_SESSION['cart'] ?? []); ?>
+  $n = count($_SESSION['cart'] ?? []); // number of items, not total qty 
+?>
   <!doctype html>
   <html lang="en">
 
@@ -138,7 +140,8 @@ function head($t)
 
       .card-img-top {
         height: 140px;
-        object-fit: contain
+        object-fit: contain;
+        background: #eee
       }
     </style>
   </head>

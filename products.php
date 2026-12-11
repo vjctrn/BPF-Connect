@@ -6,21 +6,26 @@ if (isset($_GET['id'])) {
   $p = $s->fetch();
   if (!$p) {
     http_response_code(404);
-    die('Product not found');
+    head('Not found');
+    echo '<div class="container py-5"><h1 class="h4">Product not found</h1><a href="products.php">Back to products</a></div>';
+    foot();
+    exit;
   }
   $err = '';
   // Add to cart; the quantity is re-checked against stock on the server.
   if (post()) {
     $q = max(1, (int)$_POST['qty']);
-    if ($q > $p['stock_qty']) $err = "Only {$p['stock_qty']} available.";
+    $have = $_SESSION['cart'][$p['product_id']] ?? 0; // already in cart
+    if ($have + $q > $p['stock_qty']) $err = "Only {$p['stock_qty']} available.";
     else {
-      $_SESSION['cart'][$p['product_id']] = $q;
+      $_SESSION['cart'][$p['product_id']] = $have + $q;
       header('Location: cart.php');
       exit;
     }
   }
   // Specs come from this category's detail table (table names are from the fixed TYPE_TABLES list).
-  $spec = $db->query('SELECT * FROM ' . TYPE_TABLES[$p['type_id']] . ' WHERE product_id=' . (int)$p['product_id'])->fetch() ?: [];
+  $spec = [];
+  if (isset(TYPE_TABLES[$p['type_id']])) $spec = $db->query('SELECT * FROM ' . TYPE_TABLES[$p['type_id']] . ' WHERE product_id=' . (int)$p['product_id'])->fetch() ?: [];
   unset($spec['product_id']);
   head($p['product_name']); ?>
   <div class="container py-4" style="max-width:760px">
@@ -40,7 +45,7 @@ if (isset($_GET['id'])) {
       <h2 class="h5 mt-4">Specifications</h2>
       <dl class="row"><?php foreach ($spec as $k => $v) if ($v !== null): ?>
           <dt class="col-sm-4"><?= e(ucfirst(str_replace('_', ' ', $k))) ?></dt>
-          <dd class="col-sm-8"><?= e($v) ?></dd>
+          <dd class="col-sm-8"><?= implode('<br>', array_map('e', explode('; ', $v))) ?></dd>
         <?php endif ?>
       </dl><?php endif ?>
   </div>
@@ -70,7 +75,8 @@ if ($t) {
 $s = $db->prepare($sql . ' ORDER BY product_name LIMIT 100');
 $s->execute($a);
 $rows = $s->fetchAll();
-$types = $db->query('SELECT * FROM product_types ORDER BY type_id')->fetchAll();
+$types = $db->query('SELECT * FROM product_types WHERE type_id IN (SELECT type_id FROM products) ORDER BY type_id')->fetchAll();
+$title = $t ? (array_column($types, 'type_name', 'type_id')[$t] ?? 'Products') : 'All products';
 head('Products'); ?>
 <div class="container py-4">
   <form class="row g-2 mb-4">
@@ -81,6 +87,7 @@ head('Products'); ?>
       </select></div>
     <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
   </form>
+  <h1 class="h4 mb-3"><?= e($title) ?> <small class="text-muted">(<?= count($rows) ?>)</small></h1>
   <div class="row g-3"><?php foreach ($rows as $p) card($p);
                         if (!$rows) echo '<p>No products match. Try a shorter name or clear the category.</p>'; ?></div>
 </div>

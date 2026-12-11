@@ -7,7 +7,13 @@ $get = $db->prepare('SELECT * FROM products WHERE product_id=?');
 // Remove an item, or place the order.
 if (post()) {
   if (isset($_POST['rm'])) unset($cart[(int)$_POST['rm']]);
-  if (isset($_POST['order']) && $cart) {
+  if (isset($_POST['upd'])) { // change qty; 0 removes it
+    $q = (int)$_POST['qty'];
+    if ($q > 0) $cart[(int)$_POST['upd']] = $q;
+    else unset($cart[(int)$_POST['upd']]);
+  }
+  if (isset($_POST['order']) && user() && user()['role'] === 'admin') $err = 'Admin accounts cannot place orders.';
+  elseif (isset($_POST['order']) && $cart) {
     // Ordering needs a customer login; stock is re-checked and prices come from the database.
     need('customer');
     $rows = [];
@@ -44,11 +50,18 @@ $tot = 0; ?>
   <?php if (!$cart): ?><p>Your cart is empty. <a href="products.php">Browse products</a></p><?php else: ?>
     <ul class="list-group mb-3"><?php foreach ($cart as $id => $q): $get->execute([$id]);
                                                                                               $p = $get->fetch();
-                                                                                              if (!$p) continue;
+                                                                                              if (!$p) {
+                                                                                                unset($cart[$id]);
+                                                                                                continue;
+                                                                                              } // product was deleted
                                                                                               $tot += $q * $p['unit_price']; ?>
         <li class="list-group-item d-flex justify-content-between align-items-center">
           <span><?= e($p['product_name']) ?> × <?= $q ?> = <?= money($q * $p['unit_price']) ?> <?= $p['stock_qty'] < $q ? '<span class="badge bg-danger">Only ' . $p['stock_qty'] . ' left</span>' : badge($p['stock_qty']) ?></span>
-          <form method="post"><?= tok() ?><button name="rm" value="<?= $id ?>" class="btn btn-sm btn-outline-secondary">Remove</button></form>
+          <form method="post" class="d-flex gap-1"><?= tok() ?>
+            <input name="qty" type="number" min="0" value="<?= $q ?>" class="form-control form-control-sm" style="width:90px" aria-label="Quantity">
+            <button name="upd" value="<?= $id ?>" class="btn btn-sm btn-outline-primary">Update</button>
+            <button name="rm" value="<?= $id ?>" class="btn btn-sm btn-outline-secondary">Remove</button>
+          </form>
         </li>
       <?php endforeach ?>
     </ul>

@@ -1,7 +1,7 @@
 <?php require 'inc.php';
 head('Home');
 // Category list with product counts, and the first four products.
-$cats = $db->query('SELECT t.type_id, t.type_name, count(p.product_id) n FROM product_types t LEFT JOIN products p USING(type_id) GROUP BY 1,2 ORDER BY 1')->fetchAll();
+$cats = $db->query('SELECT t.type_id, t.type_name, count(p.product_id) n FROM product_types t JOIN products p USING(type_id) GROUP BY 1,2 ORDER BY 1')->fetchAll();
 $new = $db->query('SELECT * FROM products ORDER BY product_id LIMIT 4')->fetchAll(); ?>
 <section class="hero py-5">
   <div class="container py-4">
