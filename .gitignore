@@ -1,1 +1,3 @@
-# placeholder
+# ignore database connection credentials
+/includes/db.php
+
