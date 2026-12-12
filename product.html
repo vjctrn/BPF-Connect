@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Product · Blue Point Fasteners</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link href="css/style.css" rel="stylesheet" />
+  </head>
+
+  <body class="bg-light">
+    <div id="navbar"></div>
+
+    <div class="container py-4" style="max-width: 760px" id="page">
+      <a href="products.html">← Products</a>
+      <img
+        id="image"
+        alt=""
+        class="d-block my-3 mw-100"
+        onerror="this.style.visibility = 'hidden'"
+      />
+      <h1 class="h2" id="name"></h1>
+      <p class="text-muted">
+        Item no. <span id="itemNo"></span> · <span id="category"></span>
+      </p>
+      <p class="h4"><span id="price"></span> <span id="stock"></span></p>
+      <form class="row g-2 align-items-end" id="add-form">
+        <div class="col-auto">
+          <label class="form-label" for="qty">Quantity</label>
+          <input
+            id="qty"
+            name="qty"
+            type="number"
+            min="1"
+            value="1"
+            class="form-control"
+          />
+        </div>
+        <div class="col-auto">
+          <button class="btn btn-primary">Add to cart</button>
+        </div>
+      </form>
+      <div id="msg" role="alert"></div>
+      <h2 class="h5 mt-4">Specifications</h2>
+      <dl class="row" id="specs"></dl>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/core/store.js"></script>
+    <script src="js/core/categories.js"></script>
+    <script src="js/core/products.js"></script>
+    <script src="js/core/cart.js"></script>
+    <script src="js/core/orders.js"></script>
+    <script src="js/core/format.js"></script>
+    <script src="js/core/template.js"></script>
+    <script src="js/components/navbar.js"></script>
+    <script src="js/components/footer.js"></script>
+    <script src="js/pages/product-detail.js"></script>
+  </body>
+</html>

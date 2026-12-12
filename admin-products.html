@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin products · Blue Point Fasteners</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link href="css/style.css" rel="stylesheet" />
+  </head>
+
+  <body class="bg-light">
+    <div id="navbar"></div>
+
+    <div class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Products</h1>
+        <button class="btn btn-primary btn-sm" id="add">Add product</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Item no.</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th class="text-end">Price</th>
+              <th class="text-end">Stock</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="text-muted" id="empty">No products yet. Click Add product.</p>
+    </div>
+
+    <div class="modal fade" id="product-modal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <form class="modal-content" id="product-form">
+          <div class="modal-header">
+            <h2 class="modal-title h5"></h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body row g-3">
+            <input type="hidden" name="productId" />
+            <div class="col-md-4">
+              <label class="form-label">Item no.</label
+              ><input name="itemNo" class="form-control" required />
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Name</label
+              ><input name="name" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Category</label
+              ><select name="category" class="form-select" required></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Image path</label
+              ><input
+                name="image"
+                class="form-control"
+                placeholder="images/BP-361.png"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Price</label
+              ><input
+                name="price"
+                type="number"
+                step="0.01"
+                min="0"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Stock</label
+              ><input
+                name="stock"
+                type="number"
+                min="0"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Specifications</label>
+              <textarea
+                name="specs"
+                rows="4"
+                class="form-control"
+                placeholder="Caliber: .27cal&#10;Weight: 5 lb"
+              ></textarea>
+              <div class="form-text">One per line, written as Label: value</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/core/store.js"></script>
+    <script src="js/core/categories.js"></script>
+    <script src="js/core/products.js"></script>
+    <script src="js/core/cart.js"></script>
+    <script src="js/core/orders.js"></script>
+    <script src="js/core/format.js"></script>
+    <script src="js/core/template.js"></script>
+    <script src="js/components/navbar.js"></script>
+    <script src="js/components/footer.js"></script>
+    <script src="js/components/product-form.js"></script>
+    <script src="js/pages/admin-products.js"></script>
+  </body>
+</html>

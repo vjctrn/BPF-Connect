@@ -1,0 +1,29 @@
+/* Same styles that were inside inc.php */
+:root {
+  --bs-primary: #1456b8;
+  --bs-primary-rgb: 20, 86, 184;
+  --bs-body-font-family: Barlow, sans-serif;
+}
+
+.btn-primary {
+  --bs-btn-bg: #1456b8;
+  --bs-btn-border-color: #1456b8;
+  --bs-btn-hover-bg: #0e4291;
+  --bs-btn-hover-border-color: #0e4291;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #1456b8;
+  --bs-btn-border-color: #1456b8;
+  --bs-btn-hover-bg: #1456b8;
+}
+
+.hero {
+  background: #12263f;
+  color: #fff;
+}
+
+.card-img-top {
+  height: 140px;
+  object-fit: contain;
+}
