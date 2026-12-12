@@ -1,15 +1,25 @@
+const CATEGORIES = [];
+
 class Products {
+  static list = [];
+
+  static async load() {
+    const data = await api("api/products.php");
+    this.list = data.products;
+    CATEGORIES.splice(0, CATEGORIES.length, ...data.categories);
+  }
+
   static all() {
-    return Store.get("products");
+    return this.list;
   }
 
   static find(id) {
-    return this.all().find((p) => p.id === Number(id));
+    return this.list.find((p) => p.id === Number(id));
   }
 
   static search(query = "", category = "") {
     const q = query.toLowerCase();
-    return this.all().filter(
+    return this.list.filter(
       (p) =>
         (!category || p.category === category) &&
         (p.name.toLowerCase().includes(q) ||
@@ -17,25 +27,19 @@ class Products {
     );
   }
 
-  static save(product) {
-    const list = this.all();
-    const index = list.findIndex((p) => p.id === product.id);
-
-    if (index >= 0) list[index] = product;
-    else list.push({ ...product, id: Date.now() });
-
-    Store.set("products", list);
+  static async save(product) {
+    await api("api/products.php", product);
+    await this.load();
   }
 
-  static remove(id) {
-    Store.set(
-      "products",
-      this.all().filter((p) => p.id !== id),
-    );
+  static async remove(id) {
+    await api("api/products.php", { action: "delete", id });
+    await this.load();
   }
+}
 
-  static reduceStock(id, qty) {
-    const product = this.find(id);
-    if (product) this.save({ ...product, stock: product.stock - qty });
-  }
+function fillCategories(select, selected = "") {
+  CATEGORIES.forEach((name) =>
+    select.add(new Option(name, name, false, name === selected)),
+  );
 }

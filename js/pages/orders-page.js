@@ -1,14 +1,27 @@
 const list = document.getElementById("orders");
-const orders = Orders.all();
 
-list.innerHTML = orders
-  .map(
-    (o) => `
-  <div class="border-bottom py-2">
-    <b>#${o.id}</b> ${o.date} <span class="badge ${STATUS_COLORS[o.status]}">${o.status}</span> ${money(o.total)}
-    <div class="small text-muted">${o.items}</div>
-  </div>`,
-  )
-  .join("");
+function orderHtml(o) {
+  return `
+  <div class="card shadow-sm mb-2 p-3">
+    <div class="d-flex justify-content-between gap-2">
+      <span><b>#${o.id}</b> ${o.date} <span data-status="${o.status}"></span></span>
+      <b>${money(o.total)}</b>
+    </div>
+    <div class="small text-muted">${escapeHtml(o.items)}</div>
+  </div>`;
+}
 
-if (!orders.length) list.innerHTML = '<p class="text-muted">No orders yet.</p>';
+async function load() {
+  const { user } = await api("api/auth.php");
+  if (!user) return location.replace("login.html");
+
+  const { orders } = await api("api/orders.php");
+  list.innerHTML =
+    orders.map(orderHtml).join("") ||
+    '<p class="text-muted">No orders yet.</p>';
+  list
+    .querySelectorAll("[data-status]")
+    .forEach((el) => statusBadge(el, el.dataset.status));
+}
+
+load();

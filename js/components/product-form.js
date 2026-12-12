@@ -5,11 +5,13 @@ class ProductForm {
       document.getElementById(modalId),
     );
     this.title = document.querySelector(`#${modalId} .modal-title`);
-    fillCategories(this.form.category);
+    this.error = document.getElementById("form-error");
   }
 
   open(product = null) {
+    if (this.form.category.length === 0) fillCategories(this.form.category);
     this.form.reset();
+    this.error.textContent = "";
     this.form.productId.value = product?.id ?? "";
     this.title.textContent = product ? "Edit product" : "Add product";
 
@@ -21,7 +23,6 @@ class ProductForm {
         "image",
         "price",
         "stock",
-        "specs",
       ].forEach((key) => {
         this.form[key].value = product[key];
       });
@@ -42,10 +43,14 @@ class ProductForm {
   }
 
   onSave(callback) {
-    this.form.addEventListener("submit", (e) => {
+    this.form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      callback(this.values());
-      this.modal.hide();
+      try {
+        await callback(this.values());
+        this.modal.hide();
+      } catch (error) {
+        this.error.textContent = error.message;
+      }
     });
   }
 }

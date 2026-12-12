@@ -1,11 +1,19 @@
 const LOW_STOCK = 100;
 
 const STATUS_COLORS = {
-  Processing: "text-bg-warning",
-  Paid: "text-bg-info",
-  Shipped: "text-bg-primary",
-  Delivered: "text-bg-success",
+  PENDING: "text-bg-warning",
+  PAID: "text-bg-info",
+  PACKAGING: "text-bg-primary",
+  SHIPPED: "text-bg-success",
 };
+const ORDER_STATUSES = Object.keys(STATUS_COLORS);
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) => `&#${c.charCodeAt(0)};`,
+  );
+}
 
 function money(amount) {
   return (
@@ -17,15 +25,15 @@ function money(amount) {
   );
 }
 
+function stockColor(stock) {
+  if (stock <= 0) return "text-bg-secondary";
+  return stock < LOW_STOCK ? "text-bg-warning" : "text-bg-success";
+}
+
 function stockBadge(el, stock) {
-  if (stock <= 0)
-    [el.className, el.textContent] = [
-      "badge text-bg-secondary",
-      "Out of stock",
-    ];
-  else if (stock < LOW_STOCK)
-    [el.className, el.textContent] = ["badge text-bg-warning", "Low stock"];
-  else [el.className, el.textContent] = ["badge text-bg-success", "In stock"];
+  el.className = "badge " + stockColor(stock);
+  el.textContent =
+    stock <= 0 ? "Out of stock" : stock < LOW_STOCK ? "Low stock" : "In stock";
 }
 
 function statusBadge(el, status) {
